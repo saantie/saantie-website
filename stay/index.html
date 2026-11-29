@@ -128,7 +128,8 @@
   .btn.line { background: #06C755; color: #fff; border-color: #06C755; }
   /* ปุ่ม LINE + คัดลอกลิงก์ บรรทัดเดียวกันเสมอ (เจ้าของขอ 2026-11-21) — จอแคบให้ข้อความปุ่ม LINE ขึ้น 2 บรรทัดแทนการตกบรรทัด */
   .save-link { display: flex; gap: 8px; flex-wrap: nowrap; align-items: stretch; margin-top: 10px; }
-  .save-link .btn { flex: 1 1 auto; min-width: 0; padding: 8px 12px; text-align: center; }
+  /* ตัวอักษรเล็กลง ปุ่มไม่สูงเกิน (เจ้าของขอ 2026-11-29) */
+  .save-link .btn { flex: 1 1 auto; min-width: 0; min-height: 38px; padding: 6px 12px; font-size: .88em; text-align: center; }
   .save-link #t-copy { flex: 0 0 auto; white-space: nowrap; }
   .link-row input { flex: 1; min-width: 0; font-size: .85em; }
   .row-end { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px; }
@@ -193,12 +194,12 @@
       <p class="pre" id="t-summary" style="margin-bottom:0"></p>
       <div class="contact" id="t-contact"></div>
       <div class="save-link">
-        <a class="btn line" id="t-line" href="#" target="_blank" rel="noopener">ส่งลิงก์หน้านี้เก็บไว้ใน LINE</a>
+        <a class="btn line" id="t-line" href="#" target="_blank" rel="noopener">ส่งลิงก์แชทนี้เก็บไว้ใน LINE</a>
         <button type="button" class="btn" id="t-copy">คัดลอกลิงก์</button>
       </div>
       <p class="small muted" style="margin:6px 0 0">เก็บลิงก์ไว้กลับมาดูสถานะและคุยกับที่พักได้ทุกเมื่อ (ใน LINE เลือกส่งให้ตัวเอง/Keep Memo)</p>
     </div>
-    <h2 style="margin-top:20px">ข้อความคุยกับที่พัก</h2>
+    <h2 style="margin-top:20px" id="t-chat-title">แชทกับที่พัก</h2>
     <div class="card">
       <div class="tmsgs" id="t-msgs"></div>
       <form id="t-form" novalidate>
@@ -1076,6 +1077,7 @@
     $('t-err').hidden = true
     document.title = t.property.name + ' — คำขอจองของคุณ'
     setText('t-name', t.property.name)
+    setText('t-chat-title', 'แชทกับ' + t.property.name)
     showLogo('t-logo', t.property.logo, t.property.name)
     $('t-line').href = lineShareUrl(t.property.name, threadUrl(threadRef))
     // ที่พักตอบข้อความแล้วแต่ยังไม่ได้รับ/ปฏิเสธ = กำลังคุยรายละเอียด (เวลาหมดอายุถูกเลื่อนตามการตอบ — requestThread.ts)
