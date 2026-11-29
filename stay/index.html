@@ -19,13 +19,13 @@
 <style>
   :root {
     color-scheme: light;
-    --bg: #F7F3EA; --surface: #FFFFFF; --surface-2: #FBF8F1; --border: #E4DCCB; --text: #23261F; --muted: #6B6F63;
+    --bg: #F7F3EA; --surface: #FFFFFF; --surface-2: #FBF8F1; --border: #E4DCCB; --border-strong: #CBBFA6; --text: #23261F; --muted: #6B6F63;
     --accent: #2F6B4F; --accent-ink: #FFFFFF; --accent-soft: #E3EFE7; --busy: #9A4A2F; --busy-soft: #F6E3DA; --err: #B3261E;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
-      --bg: #151714; --surface: #1E211C; --surface-2: #242822; --border: #343A31; --text: #ECEDE6; --muted: #A4A99B;
+      --bg: #151714; --surface: #1E211C; --surface-2: #242822; --border: #343A31; --border-strong: #4D5547; --text: #ECEDE6; --muted: #A4A99B;
       --accent: #8FD1AE; --accent-ink: #0E2418; --accent-soft: #23362B; --busy: #F0A98E; --busy-soft: #3A2620; --err: #F2B8B5;
     }
   }
@@ -62,6 +62,8 @@
   input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .range-note { margin: 10px 0 0; }
   .house { display: grid; gap: 4px; }
+  /* แยกการ์ดบ้านให้ชัด (เจ้าของขอ 2026-11-29) — การ์ดขาวบนพื้นครีม กรอบเดิมจางจนรูปใหญ่ของหลังหนึ่งดูต่อกับอีกหลัง */
+  .card.house { border-color: var(--border-strong); box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 22px; }
   .house-top { display: flex; align-items: flex-start; gap: 12px; }
   .house-top .grow { flex: 1; min-width: 0; }
   .facts { color: var(--muted); font-size: .92em; }
