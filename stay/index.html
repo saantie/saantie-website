@@ -80,6 +80,8 @@
   /* ช่องเลือกอยู่บรรทัดเดียวกับชื่อ ชิดขวา + สถานะว่าง/ไม่ว่างต่อท้ายชื่อ (เจ้าของขอ 2026-11-30) — nowrap ให้ชื่อยาวเป็นฝ่ายขึ้นบรรทัดใหม่แทน */
   .pick { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .house-top h3 .state { margin-left: 8px; }
+  .fit-note { margin: -4px 0 14px; }
+  .show-all { display: flex; width: 100%; text-align: center; margin: 0 0 22px; }
   .pick input { width: 22px; height: 22px; accent-color: var(--accent); }
   details summary { cursor: pointer; color: var(--accent); font-size: .92em; }
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -244,6 +246,7 @@
       <div class="dates">
         <label class="field"><span>วันเช็คอิน</span><input type="date" id="in"></label>
         <label class="field"><span>วันเช็คเอาท์</span><input type="date" id="out"></label>
+        <label class="field"><span>จำนวนผู้เข้าพัก (คน)</span><input type="number" id="g-count" min="1" max="200" inputmode="numeric" placeholder="ไม่ระบุ = แสดงทั้งหมด"></label>
         <button type="button" class="btn primary" id="check">ตรวจสอบวันว่าง</button>
       </div>
       <p class="range-note small" id="range-note"></p>
@@ -575,12 +578,28 @@
     return b > 0 ? 'พักเพิ่ม ' + g + ' คน และเสริมที่นอน ' + b + ' ชุด' : 'พักเพิ่ม ' + g + ' คน (ไม่เสริมที่นอน)'
   }
 
+  // ---------- กรองตามจำนวนผู้เข้าพัก (เจ้าของขอ 2026-11-30) ----------
+  // แสดงเฉพาะหลังที่หลังเดียวพักได้ครบ (รวมเสริม) — กลุ่มใหญ่อาจเลือกหลายหลังรวมกัน จึงมีปุ่ม "แสดงทั้งหมด" และไม่ซ่อนหลังที่ติ๊กไว้แล้ว
+  // หลังที่ไม่ได้กรอกจำนวนคนในแอป (normalOf = 0) ตัดสินไม่ได้ → แสดงเสมอ; ไม่มีหลังไหนพอ → แสดงทั้งหมดพร้อมบอกให้เลือกหลายหลัง
+  var showAll = false
+  function wantCount() { var n = parseInt($('g-count').value, 10); return n >= 1 ? n : 0 }
+  function fitsOne(h, n) { return !(normalOf(h) > 0) || limitOf(h) >= n }
+
   function renderHouses() {
-    var w = words()
-    setText('houses-title', w.full + 'ทั้งหมด ' + site.houses.length + ' ' + (w.noun === 'ห้อง' ? 'ห้อง' : 'หลัง'))
+    var w = words(), unit = (w.noun === 'ห้อง' ? 'ห้อง' : 'หลัง'), want = wantCount()
+    var list = site.houses
+    var fitN = want ? site.houses.filter(function (h) { return normalOf(h) > 0 && limitOf(h) >= want }).length : 0
+    var filtering = want > 0 && fitN > 0 && !showAll
+    if (filtering) list = site.houses.filter(function (h) { return fitsOne(h, want) || picked.has(h.id) })
+    setText('houses-title', want && fitN > 0
+      ? w.full + 'สำหรับ ' + want + ' คน · ' + fitN + ' จาก ' + site.houses.length + ' ' + unit
+      : w.full + 'ทั้งหมด ' + site.houses.length + ' ' + unit)
     var box = $('houses')
     box.textContent = ''
-    site.houses.forEach(function (h) {
+    if (want > 0 && fitN === 0) {
+      box.appendChild(el('p', 'fit-note small muted', 'ไม่มี' + w.noun + 'ไหนที่' + unit + 'เดียวพักได้ ' + want + ' คน — เลือกหลาย' + unit + 'รวมกันได้'))
+    }
+    list.forEach(function (h) {
       var free = available ? available.indexOf(h.id) >= 0 : null
       var card = el('div', 'card house' + (free === false ? ' is-busy' : '') + (picked.has(h.id) ? ' is-picked' : ''))
       if (h.photos && h.photos.length) card.appendChild(photosOf(h))
@@ -610,6 +629,10 @@
       if (free && interested.indexOf(h.id) >= 0) {
         card.appendChild(el('div', 'interest', w.interest + ' (มีผู้ส่งคำขอจองในช่วงวันที่เลือกแล้ว รอที่พักยืนยัน — ยังส่งคำขอได้)'))
       }
+      // พักเกินจำนวนปกติแต่ไม่เกินที่เสริมได้: บอกไว้ก่อน (ค่าพักเพิ่มคิดตอนกรอกรายละเอียด)
+      if (want > normalOf(h) && normalOf(h) > 0 && want <= limitOf(h)) {
+        card.appendChild(el('div', 'small muted', want + ' คน = พักปกติ ' + normalOf(h) + ' + พักเพิ่ม ' + (want - normalOf(h)) + ' คน'))
+      }
       if (h.summary) card.appendChild(el('div', '', h.summary))
       if (site.showPrices && (h.priceLow > 0 || h.priceHigh > 0)) {
         // ราคาตามที่ตั้งในแอป: เลือกวันแล้ว = ยอดจริงที่เซิร์ฟเวอร์คิด (Season/ศุกร์-เสาร์ สูตรเดียวกับตอนแอปบันทึกการจอง)
@@ -632,6 +655,13 @@
       }
       box.appendChild(card)
     })
+    var rest = site.houses.length - list.length
+    if (filtering && rest > 0) {
+      var more = el('button', 'btn show-all', 'แสดง' + w.noun + 'ทั้งหมด (อีก ' + rest + ' ' + unit + ' พักได้ไม่ถึง ' + want + ' คน — เลือกรวมหลาย' + unit + 'ได้)')
+      more.type = 'button'
+      more.addEventListener('click', function () { showAll = true; renderHouses() })
+      box.appendChild(more)
+    }
   }
 
   // ---------- รูปบ้าน ----------
@@ -966,6 +996,15 @@
     box.appendChild(el('div', 'small muted', 'ไม่รวมค่าบริการอื่น ที่พักจะยืนยันยอดอีกครั้งเมื่อติดต่อกลับ'))
   }
   $('f-count').addEventListener('input', updateQuote)
+  // จำนวนคนหน้าแรก: กรองทันที (ไม่ต้องกดตรวจวันว่าง) + กรอกช่องจำนวนผู้เข้าพักในฟอร์มให้ ถ้ายังว่างหรือเป็นค่าที่เคยกรอกให้
+  var lastG = ''
+  $('g-count').addEventListener('input', function () {
+    showAll = false
+    var g = wantCount() ? String(wantCount()) : ''
+    if ($('f-count').value === '' || $('f-count').value === lastG) { $('f-count').value = g; updateQuote() }
+    lastG = g
+    if (site) renderHouses()
+  })
 
   /** ข้อความสรุปหลังส่ง: พักเพิ่ม + ยอดรวม (ถ้าแสดงราคา) */
   function doneQuoteText(p) {
