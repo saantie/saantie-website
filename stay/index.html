@@ -77,7 +77,9 @@
   .interest { color: var(--busy); font-size: .92em; font-weight: 600; }
   .interest::before { content: "● "; }
   .house.is-picked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .pick { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 600; cursor: pointer; }
+  /* ช่องเลือกอยู่บรรทัดเดียวกับชื่อ ชิดขวา + สถานะว่าง/ไม่ว่างต่อท้ายชื่อ (เจ้าของขอ 2026-11-30) — nowrap ให้ชื่อยาวเป็นฝ่ายขึ้นบรรทัดใหม่แทน */
+  .pick { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .house-top h3 .state { margin-left: 8px; }
   .pick input { width: 22px; height: 22px; accent-color: var(--accent); }
   details summary { cursor: pointer; color: var(--accent); font-size: .92em; }
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -584,14 +586,27 @@
       if (h.photos && h.photos.length) card.appendChild(photosOf(h))
       var top = el('div', 'house-top')
       var g = el('div', 'grow')
-      g.appendChild(el('h3', '', h.name))
-      var fx = facts(h)
-      if (fx) g.appendChild(el('div', 'facts', fx))
-      var ex = extraInfo(h)
-      if (ex) g.appendChild(el('div', 'facts', ex))
+      var name = el('h3', '', h.name)
+      if (free !== null) name.appendChild(el('span', 'state ' + (free ? 'free' : 'busy'), free ? 'ว่าง' : 'ไม่ว่าง'))
+      g.appendChild(name)
       top.appendChild(g)
-      if (free !== null) top.appendChild(el('span', 'state ' + (free ? 'free' : 'busy'), free ? 'ว่าง' : 'ไม่ว่าง'))
+      if (free) {
+        var lab = el('label', 'pick')
+        var cb = el('input'); cb.type = 'checkbox'; cb.checked = picked.has(h.id)
+        cb.addEventListener('change', function () {
+          if (cb.checked) picked.add(h.id); else { picked.delete(h.id); delete extraPick[h.id] }
+          card.classList.toggle('is-picked', cb.checked)
+          updateForm()
+        })
+        lab.appendChild(cb); lab.appendChild(el('span', '', 'เลือก' + w.noun + 'นี้'))
+        top.appendChild(lab)
+      }
       card.appendChild(top)
+      // รายละเอียดอยู่นอกแถวชื่อ ให้กว้างเต็มการ์ด (ถ้าอยู่ข้างช่องเลือก ข้อความถูกบีบจนขึ้นบรรทัดใหม่ทุกไม่กี่คำ)
+      var fx = facts(h)
+      if (fx) card.appendChild(el('div', 'facts', fx))
+      var ex = extraInfo(h)
+      if (ex) card.appendChild(el('div', 'facts', ex))
       if (free && interested.indexOf(h.id) >= 0) {
         card.appendChild(el('div', 'interest', w.interest + ' (มีผู้ส่งคำขอจองในช่วงวันที่เลือกแล้ว รอที่พักยืนยัน — ยังส่งคำขอได้)'))
       }
@@ -614,17 +629,6 @@
       if (h.amenities && h.amenities.length) card.appendChild(el('div', 'amen muted', h.amenities.join(' · ')))
       if (h.description) {
         var d = el('details'); d.appendChild(el('summary', '', 'รายละเอียดเพิ่มเติม')); d.appendChild(el('p', 'pre', h.description)); card.appendChild(d)
-      }
-      if (free) {
-        var lab = el('label', 'pick')
-        var cb = el('input'); cb.type = 'checkbox'; cb.checked = picked.has(h.id)
-        cb.addEventListener('change', function () {
-          if (cb.checked) picked.add(h.id); else { picked.delete(h.id); delete extraPick[h.id] }
-          card.classList.toggle('is-picked', cb.checked)
-          updateForm()
-        })
-        lab.appendChild(cb); lab.appendChild(el('span', '', 'เลือก' + w.noun + 'นี้'))
-        card.appendChild(lab)
       }
       box.appendChild(card)
     })
