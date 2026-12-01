@@ -365,6 +365,50 @@
   var m = location.pathname.match(/^\/stay\/([a-z0-9-]+)\/?$/)
   var slug = (m && m[1]) || new URLSearchParams(location.search).get('p') || ''
   var $ = function (id) { return document.getElementById(id) }
+
+  // ---------- สีเว็บไซต์ที่เจ้าของเลือกในแอป (2026-12-01: siteColorPrimary/siteColorSecondary → colors {primary, secondary}) ----------
+  // สีหลัก = --accent (ปุ่ม ลิงก์ บ้านที่เลือก "ว่าง") · สีรอง = โทนพื้นหลัง/กรอบ
+  // เจ้าของเลือกสีอะไรก็ได้ จึงปรับความเข้มเองให้ตัวหนังสืออ่านออก (WCAG ≥ 4.5:1) ทั้งโหมดสว่างและมืด — ห้ามใช้สีดิบตรงๆ
+  // ค่าว่าง = ใช้สีมาตรฐานใน :root ด้านบน · จำสีล่าสุดไว้ในเครื่องลูกค้า ให้ไม่เห็นสีมาตรฐานแวบก่อนโหลดเสร็จ
+  var HEX = /^#[0-9a-fA-F]{6}$/
+  function rgbOf(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) }) }
+  function hexOf(c) { return '#' + c.map(function (v) { return ('0' + Math.round(Math.max(0, Math.min(255, v))).toString(16)).slice(-2) }).join('') }
+  function mix(a, b, t) { var x = rgbOf(a), y = rgbOf(b); return hexOf(x.map(function (v, i) { return v + (y[i] - v) * t })) }
+  function lum(h) {
+    var c = rgbOf(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) })
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+  }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+  /** ขยับสี c เข้าหา toward ทีละ 5% จนผ่าน ok (สูงสุด 100% = toward) */
+  function nudge(c, toward, ok) { for (var t = 0; t <= 1.0001; t += 0.05) { var x = mix(c, toward, t); if (ok(x)) return x } return toward }
+  function themeCss(col) {
+    var p = HEX.test(col.primary || '') ? col.primary : '', s = HEX.test(col.secondary || '') ? col.secondary : ''
+    if (!p && !s) return ''
+    var L = [], D = []
+    var bg = '#F7F3EA', dSurf = '#1E211C'
+    if (s) {
+      bg = nudge(s, '#FFFFFF', function (x) { return lum(x) >= 0.8 })
+      L.push('--bg:' + bg, '--surface-2:' + mix(bg, '#FFFFFF', 0.5), '--border:' + mix(bg, '#000000', 0.1), '--border-strong:' + mix(bg, '#000000', 0.22))
+      dSurf = mix('#1E211C', s, 0.06)
+      D.push('--bg:' + mix('#151714', s, 0.06), '--surface:' + dSurf, '--surface-2:' + mix('#242822', s, 0.06),
+        '--border:' + mix('#343A31', s, 0.12), '--border-strong:' + mix('#4D5547', s, 0.12))
+    }
+    if (p) {
+      var a = nudge(p, '#000000', function (x) { return contrast(x, bg) >= 4.5 })
+      L.push('--accent:' + a, '--accent-ink:' + (contrast(a, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#000000'), '--accent-soft:' + mix(a, '#FFFFFF', 0.88))
+      var d = nudge(p, '#FFFFFF', function (x) { return contrast(x, dSurf) >= 4.5 })
+      D.push('--accent:' + d, '--accent-ink:' + (contrast(d, '#0E1A14') >= 4.5 ? '#0E1A14' : '#000000'), '--accent-soft:' + mix(d, dSurf, 0.82))
+    }
+    return ':root{' + L.join(';') + '}@media (prefers-color-scheme: dark){:root{' + D.join(';') + '}}'
+  }
+  function applyColors(col) {
+    col = col || {}
+    var css = themeCss(col), el2 = $('site-theme')
+    if (!el2) { el2 = document.createElement('style'); el2.id = 'site-theme'; document.head.appendChild(el2) }
+    el2.textContent = css
+    try { if (css) localStorage.setItem('stay-colors:' + slug, JSON.stringify({ primary: col.primary, secondary: col.secondary })); else localStorage.removeItem('stay-colors:' + slug) } catch (e) {}
+  }
+  try { applyColors(JSON.parse(localStorage.getItem('stay-colors:' + slug) || 'null')) } catch (e) {}
   var site = null, available = null, interested = [], prices = {}, picked = new Set(), range = null, shownAt = Date.now()
   // วันรายหลัง (เจ้าของขอ 2026-11-21 เหมือนในแอป): houseId → [เช็คอิน, เช็คเอาท์] เฉพาะหลังที่ไม่ใช้ช่วงรวม · nightly = ราคารายคืนจาก bookingSite
   var stayPick = {}, nightly = {}
@@ -417,6 +461,7 @@
 
   function renderSite() {
     document.title = site.name + ' — ขอจองที่พัก'
+    applyColors(site.colors)
     setText('p-name', site.name)
     showLogo('p-logo', site.logo, site.name)
     setText('d-name', site.name)
@@ -1121,6 +1166,7 @@
   function renderThread(t) {
     $('t-err').hidden = true
     document.title = t.property.name + ' — คำขอจองของคุณ'
+    applyColors(t.property.colors)
     setText('t-name', t.property.name)
     setText('t-chat-title', 'แชทกับ' + t.property.name)
     showLogo('t-logo', t.property.logo, t.property.name)
