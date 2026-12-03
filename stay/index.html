@@ -1159,7 +1159,9 @@
     $('t-line').href = lineShareUrl(t.property.name, threadUrl(threadRef))
     // ที่พักตอบข้อความแล้วแต่ยังไม่ได้รับ/ปฏิเสธ = กำลังคุยรายละเอียด (เวลาหมดอายุถูกเลื่อนตามการตอบ — requestThread.ts)
     var pendingText = t.staff && t.staff.replied ? 'ที่พักตอบแล้ว · รอยืนยันการจอง' : STATUS_TEXT.PENDING
-    var st = $('t-status'); st.textContent = (t.request.status === 'PENDING' ? pendingText : STATUS_TEXT[t.request.status] || t.request.status) +
+    // หมดอายุหลังที่พักตอบแล้ว = ระบบยกเลิกเพราะเลยวันเข้าพัก 3 วัน (2026-12-03) ไม่ใช่ "ที่พักไม่ได้ตอบ"
+    var expiredText = t.staff && t.staff.replied ? 'คำขอนี้ถูกยกเลิกอัตโนมัติ (เลยวันเข้าพักแล้ว)' : STATUS_TEXT.EXPIRED
+    var st = $('t-status'); st.textContent = (t.request.status === 'PENDING' ? pendingText : t.request.status === 'EXPIRED' ? expiredText : STATUS_TEXT[t.request.status] || t.request.status) +
       (t.request.status === 'PENDING' && t.request.expiresAtMs ? ' ภายใน ' + deadlineText(t.request.expiresAtMs) : '')
     st.className = 'tstatus ' + (t.request.status === 'ACCEPTED' ? 'ok' : t.request.status === 'REJECTED' || t.request.status === 'EXPIRED' ? 'no' : 'wait')
     var r = t.request
