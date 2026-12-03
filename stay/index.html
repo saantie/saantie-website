@@ -1134,6 +1134,11 @@
     EXPIRED: 'คำขอหมดอายุแล้ว (ที่พักไม่ได้ตอบภายในเวลา) — จองที่พักอื่นได้ทันที',
   }
   var threadTimer = null, threadSince = 0, threadSending = false
+  // คำทักทายอัตโนมัติขึ้นครั้งแรกครั้งเดียว (เจ้าของขอ 2026-12-03): จำในเครื่องต่อคำขอ ตัดสินตอนเปิดหน้า
+  // แล้วคงค่าไว้ทั้งรอบ — รีเฟรชอัตโนมัติทุก 1 นาทีจะไม่ทำให้คำทักทายหายกลางทาง
+  // เปิดจากเครื่อง/เบราว์เซอร์อื่น หรือเบราว์เซอร์ไม่ให้เก็บข้อมูล = เห็นอีกครั้ง (ไม่เป็นไร)
+  var greetKey = 'stay-greeted:' + threadRef.split('.')[0], showGreeting = true
+  try { showGreeting = !localStorage.getItem(greetKey); localStorage.setItem(greetKey, '1') } catch (e) {}
   $('t-copy').addEventListener('click', function () { copyText(threadUrl(threadRef), $('t-copy'), 'คัดลอกแล้ว') })
 
   function loadThread(quiet) {
@@ -1175,10 +1180,9 @@
     // สร้างในหน้าเว็บตอนแสดง ไม่บันทึกลงฐานข้อมูล → ไม่ซ้ำในแชทของแอปเจ้าของ ไม่ต้องแก้ functions
     var guest = String(r.guestName || '').trim().replace(/^คุณ\s*/, '')
     var autoMeta = t.property.name + (r.createdAtMs ? ' · ' + timeText(r.createdAtMs) : '') + ' · ข้อความอัตโนมัติ'
-    ;[
-      'สวัสดี' + (guest ? 'คุณ' + guest : '') + ' 🙏 ขอบคุณที่ส่งคำขอจองกับ' + t.property.name + '\nที่พักจะตอบกลับในแชทนี้และทางอีเมล มีคำถามพิมพ์ถามได้เลย',
-      '📋 รายละเอียดคำขอจอง\n' + summary,
-    ].forEach(function (text, i, all) {
+    // รายละเอียดคำขอแสดงทุกครั้ง (ย้ายมาจากการ์ดด้านบน ไม่มีที่อื่นแล้ว) · คำทักทายเฉพาะครั้งแรก
+    ;(showGreeting ? ['สวัสดี' + (guest ? 'คุณ' + guest : '') + ' 🙏 ขอบคุณที่ส่งคำขอจองกับ' + t.property.name + '\nที่พักจะตอบกลับในแชทนี้และทางอีเมล มีคำถามพิมพ์ถามได้เลย'] : [])
+      .concat(['📋 รายละเอียดคำขอจอง\n' + summary]).forEach(function (text, i, all) {
       var row = el('div', 'tmsg them'), b = el('div', 'tbub')
       b.appendChild(el('div', 'pre', text)); row.appendChild(b)
       if (i === all.length - 1) row.appendChild(el('div', 'small muted tmeta', autoMeta))
