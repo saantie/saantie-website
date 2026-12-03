@@ -129,7 +129,7 @@
   .quote .q-row > span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .quote .q-total { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; font-weight: 700; }
   /* ลิงก์ติดตามบนหน้ายืนยัน + หน้าคุยกับที่พัก */
-  .link-row { display: flex; gap: 8px; }
+  .chat-now { display: block; text-align: center; margin: 12px 0 4px; padding: 12px; font-size: 1.05em; }
   /* ปุ่มส่งลิงก์เข้า LINE (เจ้าของขอ 2026-11-21) — ลูกค้าเลือก Keep Memo/แชทตัวเอง เก็บลิงก์หน้าแชทไว้เปิดภายหลัง */
   .btn.line { background: #06C755; color: #fff; border-color: #06C755; }
   /* ปุ่ม LINE + คัดลอกลิงก์ บรรทัดเดียวกันเสมอ (เจ้าของขอ 2026-11-21) — จอแคบให้ข้อความปุ่ม LINE ขึ้น 2 บรรทัดแทนการตกบรรทัด */
@@ -137,7 +137,6 @@
   /* ตัวอักษรเล็กลง ปุ่มไม่สูงเกิน (เจ้าของขอ 2026-11-29) */
   .save-link .btn { flex: 1 1 auto; min-width: 0; min-height: 38px; padding: 6px 12px; font-size: .88em; text-align: center; }
   .save-link #t-copy { flex: 0 0 auto; white-space: nowrap; }
-  .link-row input { flex: 1; min-width: 0; font-size: .85em; }
   .row-end { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px; }
   .tstatus { display: inline-block; font-weight: 700; padding: 2px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
   .tstatus.ok { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
@@ -197,7 +196,6 @@
     <div class="card">
       <span class="tstatus" id="t-status"></span>
       <p class="small" id="t-presence" style="margin:6px 0 0;font-weight:700" hidden>🟢 ที่พักกำลังเปิดดูข้อความอยู่</p>
-      <p class="pre" id="t-summary" style="margin-bottom:0"></p>
       <div class="contact" id="t-contact"></div>
       <div class="save-link">
         <a class="btn line" id="t-line" href="#" target="_blank" rel="noopener">ส่งลิงก์แชทนี้เก็บไว้ใน LINE</a>
@@ -295,18 +293,10 @@
     <section id="done" class="card ok-box" hidden>
       <h3>ส่งคำขอจองแล้ว — รอที่พักยืนยัน</h3>
       <p class="pre" id="done-msg"></p>
-      <!-- ลิงก์ส่วนตัวสำหรับติดตามคำขอ/คุยกับที่พัก (ส่งทางอีเมลด้วย) -->
-      <div id="done-link" hidden>
-        <p style="margin-bottom:6px"><strong>ติดตามสถานะและคุยกับที่พักได้ที่ลิงก์นี้</strong> <span class="small muted" id="done-link-note"></span></p>
-        <div class="link-row">
-          <input type="text" id="done-link-url" readonly aria-label="ลิงก์ติดตามคำขอ">
-          <button type="button" class="btn" id="done-link-copy">คัดลอก</button>
-        </div>
-        <div class="save-link">
-          <a class="btn line" id="done-link-line" href="#" target="_blank" rel="noopener">ส่งลิงก์เก็บไว้ใน LINE</a>
-          <a class="btn primary" id="done-link-open" href="#">เปิดแชทคุยกับที่พัก</a>
-        </div>
-        <p class="small muted" style="margin-top:6px">ใน LINE เลือกส่งให้ตัวเอง (Keep Memo) หรือแชทที่ต้องการ เพื่อเก็บลิงก์ไว้เปิดภายหลัง</p>
+      <!-- ปุ่มเดียวไปหน้าแชท (เจ้าของขอ 2026-12-03: ช่องลิงก์/คัดลอก/LINE ดูรก — ปุ่มเก็บลิงก์ยังมีในหน้าแชท) -->
+      <div id="done-link" style="margin-bottom:14px" hidden>
+        <a class="btn primary chat-now" id="done-link-open" href="#">💬 แชทกับที่พักทันที</a>
+        <p class="small muted" id="done-link-note" style="margin:6px 0 0;text-align:center" hidden></p>
       </div>
       <button type="button" class="btn" id="again">ส่งคำขออื่น</button>
     </section>
@@ -1121,29 +1111,20 @@
   function showDoneLink(ref, emailed, email) {
     $('done-link').hidden = !ref
     if (!ref) return
-    var url = threadUrl(ref)
-    $('done-link-url').value = url
-    $('done-link-open').href = url
-    $('done-link-line').href = lineShareUrl(propertyName(), url)
-    $('done-link-note').textContent = emailed ? '(ส่งลิงก์นี้ไปที่ ' + email + ' แล้ว)' : '(กรุณาบันทึกลิงก์นี้ไว้)'
+    $('done-link-open').href = threadUrl(ref)
+    // ส่งอีเมลได้ = บอกว่ากลับมาทางไหน · ส่งไม่ได้ = ไม่บอก (ในหน้าแชทมีปุ่มเก็บลิงก์เข้า LINE/คัดลอก)
+    setText('done-link-note', emailed ? 'ส่งลิงก์แชทนี้ไปที่ ' + email + ' แล้ว' : '').hidden = !emailed
   }
   /** ลิงก์แชร์เข้า LINE (เปิดแอป LINE บนมือถือให้เลือกแชท/Keep Memo · คอมพิวเตอร์เปิดหน้าแชร์ของ LINE) */
   function lineShareUrl(name, url) {
     return 'https://line.me/R/share?text=' + encodeURIComponent('คำขอจองที่พัก' + (name ? ' ' + name : '') + '\nดูสถานะและคุยกับที่พัก: ' + url)
   }
-  function propertyName() { return (site && site.name) || $('t-name').textContent || '' }
   function copyText(text, btn, done) {
     var ok = function () { btn.textContent = done }
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, function () { window.prompt('คัดลอกลิงก์นี้', text) })
     else window.prompt('คัดลอกลิงก์นี้', text)
   }
   function threadUrl(ref) { return location.origin + '/stay/?p=' + encodeURIComponent(slug) + '&r=' + encodeURIComponent(ref) }
-  $('done-link-copy').addEventListener('click', function () {
-    var i = $('done-link-url'); i.select()
-    var ok = function () { $('done-link-copy').textContent = 'คัดลอกแล้ว' }
-    if (navigator.clipboard) navigator.clipboard.writeText(i.value).then(ok, function () { document.execCommand('copy'); ok() })
-    else { document.execCommand('copy'); ok() }
-  })
 
   // ---------- หน้าคุยกับที่พัก (?r=requestId.token — ลิงก์ส่วนตัวจากหน้ายืนยัน/อีเมล) ----------
   // ไม่ใช่แชทสด (เจ้าของเลือก 2026-11-11): ถามเซิร์ฟเวอร์ใหม่ทุก 1 นาทีตอนหน้าเปิดอยู่ หยุดเมื่อเปิดค้างเกิน 30 นาที (กดรีเฟรชเองได้)
@@ -1182,15 +1163,27 @@
       var x = (r.stays || []).filter(function (st) { return st.houseName === name })[0]
       return x ? name + ' (' + thai(x.checkIn) + ' – ' + thai(x.checkOut) + ', ' + nights(x.checkIn, x.checkOut) + ' คืน)' : name
     }).join(', ')
-    setText('t-summary', houseText + '\n' + thai(r.checkIn) + ' – ' + thai(r.checkOut) + ' (' + nights(r.checkIn, r.checkOut) + ' คืน) · ' + r.guestCount + ' คน' +
-      (r.extraGuests > 0 ? '\n' + extraGuestText(r.extraGuests, r.extraBeds) : ''))
+    var summary = houseText + '\n' + thai(r.checkIn) + ' – ' + thai(r.checkOut) + ' (' + nights(r.checkIn, r.checkOut) + ' คืน) · ' + r.guestCount + ' คน' +
+      (r.extraGuests > 0 ? '\n' + extraGuestText(r.extraGuests, r.extraBeds) : '')
     var c = $('t-contact'); c.textContent = ''
     if (t.property.phone) { var a = el('a', 'btn', 'โทร ' + t.property.phone); a.href = 'tel:' + t.property.phone; c.appendChild(a) }
     var line = linkFor(t.property.lineId, 'line')
     if (line) { var l = el('a', 'btn', 'LINE'); l.href = line; l.target = '_blank'; l.rel = 'noopener'; c.appendChild(l) }
     var box = $('t-msgs'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40
     box.textContent = ''
-    if (!t.messages.length) box.appendChild(el('p', 'small muted', 'ยังไม่มีข้อความ — พิมพ์ถามที่พักได้ด้านล่าง ที่พักจะตอบกลับที่นี่และทางอีเมล'))
+    // ทักทายอัตโนมัติ + รายละเอียดคำขอ เป็นบอลลูนฝั่งที่พักบนสุดของแชท (เจ้าของขอ 2026-12-03 — เดิมสรุปอยู่ในการ์ดด้านบน)
+    // สร้างในหน้าเว็บตอนแสดง ไม่บันทึกลงฐานข้อมูล → ไม่ซ้ำในแชทของแอปเจ้าของ ไม่ต้องแก้ functions
+    var guest = String(r.guestName || '').trim().replace(/^คุณ\s*/, '')
+    var autoMeta = t.property.name + (r.createdAtMs ? ' · ' + timeText(r.createdAtMs) : '') + ' · ข้อความอัตโนมัติ'
+    ;[
+      'สวัสดี' + (guest ? 'คุณ' + guest : '') + ' 🙏 ขอบคุณที่ส่งคำขอจองกับ' + t.property.name + '\nที่พักจะตอบกลับในแชทนี้และทางอีเมล มีคำถามพิมพ์ถามได้เลย',
+      '📋 รายละเอียดคำขอจอง\n' + summary,
+    ].forEach(function (text, i, all) {
+      var row = el('div', 'tmsg them'), b = el('div', 'tbub')
+      b.appendChild(el('div', 'pre', text)); row.appendChild(b)
+      if (i === all.length - 1) row.appendChild(el('div', 'small muted tmeta', autoMeta))
+      box.appendChild(row)
+    })
     // ที่พักอ่านแล้ว/กำลังเปิดดู (2026-11-13) — function เก่าไม่ส่ง staff มา = ไม่แสดง
     var staff = t.staff || { readAt: 0, active: false }
     t.messages.forEach(function (m) {
