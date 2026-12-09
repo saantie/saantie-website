@@ -151,6 +151,9 @@
   .tbub .tbtn { justify-self: start; margin-top: 4px; }
   .tmsg.them .tbub { background: var(--surface-2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
   .tmeta { padding: 0 6px; font-size: 12px; }
+  /* ยกเลิกข้อความ (2026-12-09) — แบบเดียวกับแอป (.thread .bubble.retracted) */
+  .tmsg .tbub.retracted { background: transparent; color: var(--muted); border: 1px dashed var(--border-strong); font-style: italic; font-size: .92em; }
+  .tretract { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
   .presence { justify-self: center; margin: 0; color: var(--muted); }
   .tphotos { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
   .tphoto { position: relative; width: 84px; height: 84px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--surface-2); cursor: zoom-in; }
@@ -1228,16 +1231,34 @@
     t.messages.forEach(function (m) {
       var row = el('div', 'tmsg ' + (m.from === 'GUEST' ? 'me' : 'them')), b = el('div', 'tbub')
       row.appendChild(b)
+      // ยกเลิกแล้ว (2026-12-09): ข้อความ/รูปถูกล้างที่เซิร์ฟเวอร์ แสดงแค่ว่าใครยกเลิก
+      if (m.retracted) {
+        b.className = 'tbub retracted'
+        b.textContent = '🚫 ' + (m.from === 'GUEST' ? 'คุณ' : 'ที่พัก') + 'ยกเลิกข้อความแล้ว'
+        row.appendChild(el('div', 'small muted tmeta', (m.from === 'GUEST' ? 'คุณ' : t.property.name) + ' · ' + timeText(m.at)))
+        box.appendChild(row)
+        return
+      }
       if (m.kind === 'ACCEPTED') b.appendChild(el('div', 'small', '✅ ที่พักรับคำขอจองแล้ว'))
       if (m.kind === 'REJECTED') b.appendChild(el('div', 'small', 'ที่พักไม่สามารถรับคำขอนี้'))
       if (m.text) b.appendChild(el('div', 'pre', m.text))
       if (m.photos && m.photos.length) b.appendChild(threadPhotos(m.photos))
       var read = m.from === 'GUEST' && m.at && staff.readAt >= m.at ? ' · อ่านแล้ว ✓' : ''
-      row.appendChild(el('div', 'small muted tmeta', (m.from === 'GUEST' ? 'คุณ' : t.property.name) + ' · ' + timeText(m.at) + read))
+      var meta = el('div', 'small muted tmeta', (m.from === 'GUEST' ? 'คุณ' : t.property.name) + ' · ' + timeText(m.at) + read)
+      // ลูกค้ายกเลิกข้อความของตัวเองได้ภายใน 24 ชม. (RETRACT_WINDOW_MS / canRetract ใน bookingRequest.ts — เซิร์ฟเวอร์ตรวจซ้ำ) · function เก่าไม่ส่ง id = ไม่มีปุ่ม
+      if (m.id && m.from === 'GUEST' && m.kind === 'MESSAGE' && m.at && Date.now() - m.at <= 24 * 3600000) {
+        meta.appendChild(document.createTextNode(' · '))
+        var rb = el('button', 'tretract', 'ยกเลิกข้อความ')
+        rb.type = 'button'
+        rb.addEventListener('click', function () { retractMessage(m.id) })
+        meta.appendChild(rb)
+      }
+      row.appendChild(meta)
       box.appendChild(row)
     })
     // ข้อความล่าสุดของลูกค้าที่ที่พักยังไม่ได้ตอบ: บอกชัดว่า "ยังไม่ได้อ่าน" หรือ "อ่านแล้ว รอตอบ" (เจ้าของขอ 2026-11-14)
-    var last = t.messages.length ? t.messages[t.messages.length - 1] : null
+    var live = t.messages.filter(function (m) { return !m.retracted })
+    var last = live.length ? live[live.length - 1] : null
     if (last && last.from === 'GUEST') {
       var seen = last.at && staff.readAt >= last.at
       box.appendChild(el('p', 'small presence', staff.active ? '🟢 ที่พักกำลังเปิดดูข้อความอยู่'
@@ -1247,6 +1268,14 @@
     if (atBottom || !threadSince) box.scrollTop = box.scrollHeight
     $('loading').hidden = true
     $('thread').hidden = false
+  }
+
+  function retractMessage(id) {
+    if (!confirm('ยกเลิกข้อความนี้?\nข้อความและรูปที่แนบจะถูกลบ ที่พักจะเห็นว่า "คุณยกเลิกข้อความแล้ว"\n(การแจ้งเตือนที่ส่งถึงที่พักไปแล้วดึงคืนไม่ได้)')) return
+    $('t-note').textContent = ''
+    call('requestThread', { slug: slug, r: threadRef, retract: id }).then(renderThread, function (e) {
+      $('t-note').textContent = 'ยกเลิกไม่สำเร็จ: ' + e.message
+    })
   }
 
   function timeText(ms) {
