@@ -120,7 +120,13 @@
   .plan li b { color: var(--text, inherit); }
   table.price { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95em; }
   table.price td { padding: 6px 0; border-bottom: 1px solid var(--border); }
-  table.price td:last-child { text-align: right; font-weight: 600; }
+  table.price td:not(:first-child) { text-align: right; white-space: nowrap; padding-left: 10px; }
+  table.price tr.head td { color: var(--muted); font-size: .85em; font-weight: 400; }
+  table.price s.was { color: var(--muted); font-size: .85em; }
+  table.price .now { font-weight: 700; color: var(--text); }
+  table.price .unit { color: var(--muted); font-size: .78em; }
+  html[lang="th"] table.price span.unit[data-lang="th"], html[lang="en"] table.price span.unit[data-lang="en"] { display: block; }
+  .promo { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(120,190,255,.12); border: 1px solid var(--border-lit); color: var(--accent); font-weight: 600; font-size: .92em; }
   .small { color: var(--muted); font-size: .88em; margin-top: 12px; }
 
   ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
@@ -199,6 +205,8 @@
         <li data-lang="th">iPhone · Android · คอมพิวเตอร์</li>
         <li data-lang="en">iPhone · Android · computer</li>
         <li data-lang="th">ทดลองพรีเมียมฟรี 60 วัน</li>
+        <li data-lang="th">โปรฤดูหนาวลด 20% ถึง 28 ก.พ. 70</li>
+        <li data-lang="en">Winter offer: 20% off until 28 Feb</li>
         <li data-lang="en">60-day free Premium trial</li>
         <li data-lang="th">หมดอายุแล้วข้อมูลไม่หาย</li>
         <li data-lang="en">Your data stays if you stop paying</li>
@@ -376,10 +384,16 @@
       </div>
       <div class="plan hi">
         <h3><span data-lang="th">พรีเมียม</span><span data-lang="en">Premium</span></h3>
+        <!-- โปรต้อนรับฤดูหนาว ลด 20% ถึง 28 ก.พ. 2570 — ต้องตรงกับ PROMO_* ใน plans.ts/Plans.kt; หมดโปรแล้วเอาแถบ .promo และราคาขีดฆ่าออกเอง (หน้านิ่ง) -->
+        <div class="promo">
+          <span data-lang="th">❄️ โปรต้อนรับฤดูหนาว ลด 20% ทั้งรายเดือนและรายปี ถึง 28 ก.พ. 2570</span>
+          <span data-lang="en">❄️ Winter welcome offer: 20% off monthly and yearly plans until 28 Feb 2027</span>
+        </div>
         <table class="price">
-          <tr><td><span data-lang="th">1–4 หลัง</span><span data-lang="en">1–4 units</span></td><td><span data-lang="th">390 บาท/เดือน</span><span data-lang="en">฿390 / month</span></td></tr>
-          <tr><td><span data-lang="th">5–10 หลัง</span><span data-lang="en">5–10 units</span></td><td><span data-lang="th">590 บาท/เดือน</span><span data-lang="en">฿590 / month</span></td></tr>
-          <tr><td><span data-lang="th">11–20 หลัง</span><span data-lang="en">11–20 units</span></td><td><span data-lang="th">790 บาท/เดือน</span><span data-lang="en">฿790 / month</span></td></tr>
+          <tr class="head"><td><span data-lang="th">จำนวนบ้าน</span><span data-lang="en">Units</span></td><td><span data-lang="th">รายเดือน</span><span data-lang="en">Monthly</span></td><td><span data-lang="th">รายปี (ราคา 11 เดือน)</span><span data-lang="en">Yearly (11 months’ price)</span></td></tr>
+          <tr><td><span data-lang="th">1–4 หลัง</span><span data-lang="en">1–4 units</span></td><td><s class="was">390</s> <span class="now">312</span><span class="unit" data-lang="th">บาท/เดือน</span><span class="unit" data-lang="en">฿ / month</span></td><td><s class="was">4,290</s> <span class="now">3,432</span><span class="unit" data-lang="th">บาท/ปี</span><span class="unit" data-lang="en">฿ / year</span></td></tr>
+          <tr><td><span data-lang="th">5–10 หลัง</span><span data-lang="en">5–10 units</span></td><td><s class="was">590</s> <span class="now">472</span><span class="unit" data-lang="th">บาท/เดือน</span><span class="unit" data-lang="en">฿ / month</span></td><td><s class="was">6,490</s> <span class="now">5,192</span><span class="unit" data-lang="th">บาท/ปี</span><span class="unit" data-lang="en">฿ / year</span></td></tr>
+          <tr><td><span data-lang="th">11–20 หลัง</span><span data-lang="en">11–20 units</span></td><td><s class="was">790</s> <span class="now">632</span><span class="unit" data-lang="th">บาท/เดือน</span><span class="unit" data-lang="en">฿ / month</span></td><td><s class="was">8,690</s> <span class="now">6,952</span><span class="unit" data-lang="th">บาท/ปี</span><span class="unit" data-lang="en">฿ / year</span></td></tr>
         </table>
         <ul>
           <li data-lang="th">ได้ทุกอย่างในแพ็กเกจฟรี และเพิ่ม</li>
@@ -395,10 +409,8 @@
           <li data-lang="th"><b>พูดแทนพิมพ์</b> — กดไมค์แล้วพูดชื่อ เบอร์ วันที่ หรือบ้านที่จอง ระบบกรอกช่องให้</li>
           <li data-lang="en"><b>Voice input</b> — tap the mic and say the name, phone, dates or house, and the form fills itself in</li>
         </ul>
-        <p class="small" data-lang="th">จ่ายรายปี: จ่าย 11 ได้ 12 เดือน · เกิน 20 หลังติดต่อสอบถาม</p>
-        <p class="small" data-lang="th"><b>โปรต้อนรับฤดูหนาว ลด 20%</b> ทั้งรายเดือนและรายปี ถึง 28 ก.พ. 2570</p>
-        <p class="small" data-lang="en">Pay yearly and get 12 months for the price of 11 · Over 20 units: contact us</p>
-        <p class="small" data-lang="en"><b>Winter welcome offer: 20% off</b> monthly and yearly plans until 28 Feb 2027</p>
+        <p class="small" data-lang="th">จ่ายรายปีคิดเพียง 11 เดือน ใช้ได้ 12 เดือน · ตัวเลขขีดฆ่าคือราคาปกติหลังจบโปร · เกิน 20 หลังติดต่อสอบถาม</p>
+        <p class="small" data-lang="en">Pay yearly: 12 months for the price of 11 · Crossed-out prices apply after the offer ends · Over 20 units: contact us</p>
       </div>
     </div>
   </section>
