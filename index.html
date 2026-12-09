@@ -149,6 +149,11 @@
   .applinks a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
   .applinks a:hover { border-bottom-color: var(--accent); }
   .applinks-sep { color: var(--border-lit); margin: 0 8px; }
+  /* การ์ดที่กดตรงไหนก็ได้ (เจ้าของขอ 2026-12-09): ลิงก์ .card-link คลุมทั้งการ์ด ลิงก์ใน .applinks ยกขึ้นเหนือมันจึงยังกดแยกได้ */
+  .card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .card.linked { cursor: pointer; }
+  .card.linked .applinks a { position: relative; z-index: 2; }
   /* ไอคอนเล็กหน้าลิงก์เปิดเว็บแอป Saantie จัดการที่พัก (สีส้ม = ไอคอน PWA) */
   /* inline-block + nowrap: ไอคอนกับข้อความขึ้นบรรทัดใหม่ไปด้วยกัน (จอมือถือเคยเหลือไอคอนค้างท้ายบรรทัดแรก) */
   .applinks a.applink { display: inline-block; white-space: nowrap; }
@@ -327,7 +332,8 @@
       </div>
     </div>
 
-    <div class="card app reveal">
+    <div class="card app linked reveal">
+      <a class="card-link" href="/pms" aria-label="Saantie จัดการที่พัก — รายละเอียด"></a>
       <div class="icon"><img src="assets/pms-web-icon.svg" alt="Saantie จัดการที่พัก"></div>
       <div>
         <h3>Saantie จัดการที่พัก</h3>
@@ -344,7 +350,7 @@
         <p class="status" data-lang="th">ใช้ได้บน iPhone, Android และคอมพิวเตอร์ · ทดลองพรีเมียมฟรี 60 วัน</p>
         <p class="status" data-lang="en">iPhone, Android and computer · 60-day free Premium trial</p>
         <div class="applinks">
-          <a href="/pms"><span data-lang="th">ดูฟีเจอร์และราคา</span><span data-lang="en">Features &amp; pricing</span></a>
+          <a href="/pms/#features"><span data-lang="th">ดูฟีเจอร์และราคา</span><span data-lang="en">Features &amp; pricing</span></a>
           <span class="applinks-sep">·</span>
           <a href="https://saantie-hotel-pms.web.app/manual/" target="_blank" rel="noopener"><span data-lang="th">คู่มือการใช้งาน</span><span data-lang="en">Manual</span></a>
           <span class="applinks-sep">·</span>
