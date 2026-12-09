@@ -72,7 +72,8 @@
   .cta-note { color: var(--muted); font-size: .88em; margin-top: 12px; }
 
   section { padding: 56px 0; border-top: 1px solid var(--border); }
-  .hero { padding: 44px 0 48px; border-top: none; display: grid; grid-template-columns: 1.25fr .75fr; gap: 36px; align-items: center; }
+  .hero { padding: 44px 0 48px; border-top: none; display: grid; grid-template-columns: 1fr; gap: 40px; }
+  .hero-text { max-width: 760px; }
   .eyebrow { display: inline-block; color: var(--accent); font-size: .85em; font-weight: 600; letter-spacing: .06em; margin-bottom: 10px; }
   h1 { font-size: clamp(1.8em, 4.4vw, 2.6em); margin: 0 0 14px; line-height: 1.3; }
   h1 .name { display: block; font-size: .55em; color: var(--warm); letter-spacing: .04em; margin-bottom: 4px; }
@@ -85,7 +86,12 @@
   /* ภาพหน้าจอ: ข้อมูลตัวอย่างจาก emulator เท่านั้น (ชุดเดียวกับคู่มือ) — ห้ามใช้ภาพจากข้อมูลจริงของที่พัก/ลูกค้า */
   .phone { width: 100%; max-width: 280px; border-radius: 26px; border: 6px solid #1a2540; background: #1a2540;
            box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 0 1px var(--border-lit); display: block; height: auto; }
-  .hero .phone { margin: 0 auto; }
+  /* Overview ส่วนบน 4 ภาพ (เจ้าของขอ 2026-12-09) — จอแคบเลื่อนแนวนอนทีละภาพ */
+  .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .overview li { margin: 0; text-align: center; }
+  .overview .phone { max-width: 230px; margin: 0 auto 12px; border-radius: 22px; border-width: 5px; }
+  .overview .cap { font-weight: 600; }
+  .overview .sub { display: block; color: var(--muted); font-size: .88em; font-weight: 400; line-height: 1.5; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 26px; padding: 0; list-style: none; color: var(--muted); font-size: .93em; }
   .chips li::before { content: "✓"; color: var(--accent); font-weight: 700; margin-right: 6px; }
@@ -144,7 +150,8 @@
 
   @media (max-width: 760px) {
     .hero { grid-template-columns: 1fr; gap: 28px; }
-    .hero .phone { max-width: 240px; }
+    .overview { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding-bottom: 10px; }
+    .overview li { flex: 0 0 64%; scroll-snap-align: center; }
     .feature, .feature.flip { grid-template-columns: 1fr; gap: 18px; }
     .feature.flip figure { order: 0; }
     .feature .phone { max-width: 240px; margin: 0 auto; }
@@ -176,7 +183,7 @@
 <div class="wrap">
 
   <section class="hero">
-    <div>
+    <div class="hero-text">
       <span class="eyebrow">
         <span data-lang="th">สำหรับบ้านพัก รีสอร์ท โฮมสเตย์ ไม่เกิน 20 หลัง</span>
         <span data-lang="en">For guesthouses, resorts and homestays up to 20 units</span>
@@ -207,7 +214,28 @@
       <p class="cta-note" data-lang="th">กด “สร้างบัญชีใหม่ (เจ้าของที่พัก)” ในหน้าเข้าสู่ระบบ ไม่ต้องใช้บัตรเครดิต</p>
       <p class="cta-note" data-lang="en">Tap “สร้างบัญชีใหม่ (เจ้าของที่พัก)” (create owner account) on the sign-in page. No credit card needed.</p>
     </div>
-    <img class="phone" src="/assets/pms/avail.webp" width="600" height="1298" alt="หน้าบ้านว่าง แสดงสถานะทุกหลังของคืนที่เลือก">
+    <ul class="overview">
+      <li>
+        <img class="phone" src="/assets/pms/calendar-busy.webp" width="600" height="1298" alt="ปฏิทินการจอง 12 หลัง">
+        <span class="cap"><span data-lang="th">ปฏิทินทุกหลัง</span><span data-lang="en">Every house, every day</span></span>
+        <span class="sub"><span data-lang="th">เห็นการจองทั้งสัปดาห์ในจอเดียว</span><span data-lang="en">A whole week of bookings on one screen</span></span>
+      </li>
+      <li>
+        <img class="phone" src="/assets/pms/digest.webp" width="600" height="1298" alt="สรุปเช็คอินส่ง LINE">
+        <span class="cap"><span data-lang="th">แจ้งสรุปเช็คอิน</span><span data-lang="en">Check-in summary</span></span>
+        <span class="sub"><span data-lang="th">ใครเข้าพัก ค้างชำระเท่าไร ส่งเข้า LINE ได้</span><span data-lang="en">Who arrives and who still owes — ready for LINE</span></span>
+      </li>
+      <li>
+        <img class="phone" src="/assets/pms/report.webp" width="600" height="1298" alt="รายงานสถิติ">
+        <span class="cap"><span data-lang="th">สถิติที่พัก</span><span data-lang="en">Property statistics</span></span>
+        <span class="sub"><span data-lang="th">บ้านเต็มกี่ % หลังไหนขายดี</span><span data-lang="en">Occupancy and best-selling houses</span></span>
+      </li>
+      <li>
+        <img class="phone" src="/assets/pms/avail.webp" width="600" height="1298" alt="หน้าบ้านว่าง แสดงสถานะทุกหลังของคืนที่เลือก">
+        <span class="cap"><span data-lang="th">บ้านว่างวันนี้</span><span data-lang="en">Vacancies today</span></span>
+        <span class="sub"><span data-lang="th">เปิดแอปรู้ทันทีว่าหลังไหนว่าง</span><span data-lang="en">See which houses are free at a glance</span></span>
+      </li>
+    </ul>
   </section>
 
   <section id="features">
