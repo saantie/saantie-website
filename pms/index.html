@@ -390,13 +390,13 @@
         <h3><span data-lang="th">พรีเมียม</span><span data-lang="en">Premium</span></h3>
         <!-- โปรต้อนรับฤดูหนาว ลด 20% ถึง 28 ก.พ. 2570 — ต้องตรงกับ PROMO_* ใน plans.ts/Plans.kt; หมดโปรแล้วเอาแถบ .promo และราคาขีดฆ่าออกเอง (หน้านิ่ง) -->
         <div class="promo">
-          <span data-lang="th">❄️ โปรต้อนรับฤดูหนาว ลด 20% ทั้งรายเดือนและรายปี ชำระภายใน 28 ก.พ. 2570</span>
+          <span data-lang="th">❄️ โปรต้อนรับฤดูหนาว จ่ายภายใน 28 ก.พ. 2570 ลด 20% ทั้งรายเดือนและรายปี</span>
           <span data-lang="en">❄️ Winter welcome offer: 20% off monthly and yearly plans paid by 28 Feb 2027</span>
           <!-- ราคาโปรคิดตามวันที่ชำระ (priceFor ใช้เวลาตอนต่ออายุ) และ renewUntilMs ต่อจากวันหมดอายุเดิม = วันทดลองที่เหลือไม่หาย (เจ้าของขอให้เขียนชัด 2026-12-10) -->
           <ul class="promo-note" data-lang="th">
-            <li>ราคาโปรคิดตามวันที่ชำระเงิน ชำระภายใน 28 ก.พ. 2570 ได้ราคาโปรทั้งรายเดือนและรายปี ชำระหลังจากนั้นเป็นราคาปกติ</li>
-            <li>ชำระระหว่างทดลองฟรี 60 วันได้ วันทดลองที่เหลือไม่หาย แพ็กเกจที่ซื้อเริ่มนับต่อจากวันที่ทดลองครบ</li>
-            <li>เช่น ทดลองเหลือ 40 วัน แล้วชำระรายปีช่วงโปร = ใช้พรีเมียมได้ 40 วัน + 12 เดือน ในราคาโปร</li>
+            <li>ดูจากวันที่จ่ายเงิน จ่ายภายในวันที่ 28 ก.พ. 2570 ได้ราคาโปร ถ้าจ่ายหลังจากนั้นคิดราคาปกติ</li>
+            <li>ยังอยู่ในช่วงทดลองฟรี 60 วันก็จ่ายได้เลย วันทดลองที่เหลือยังใช้ได้ครบ แพ็กเกจที่ซื้อจะเริ่มนับหลังหมดช่วงทดลอง</li>
+            <li>ตัวอย่าง ทดลองใช้ไปแล้ว 20 วัน แล้วจ่ายรายปีในช่วงโปร จะใช้พรีเมียมต่อได้อีก 40 วัน แล้วต่อด้วยอีก 12 เดือนเต็ม โดยจ่ายแค่ราคาโปร</li>
           </ul>
           <ul class="promo-note" data-lang="en">
             <li>The offer price depends on the payment date: pay by 28 Feb 2027 for the offer price on monthly or yearly plans; later payments are at the normal price.</li>
@@ -425,7 +425,7 @@
           <li class="grp" data-lang="en">🌐 Your booking website</li>
           <li data-lang="th"><b>หน้าเว็บของที่พักเอง</b> — saantie.com/stay/ชื่อที่พัก มีโลโก้ รูปบ้านหลังละสูงสุด 10 รูป สิ่งอำนวยความสะดวก นโยบาย และที่เที่ยวใกล้เคียง เลือกสีเว็บได้ ไม่ต้องจ้างทำเว็บ</li>
           <li data-lang="en"><b>Your own web page</b> — saantie.com/stay/your-name with your logo, up to 10 photos per house, amenities, policies and nearby places, in your choice of colours</li>
-          <li data-lang="th"><b>ลูกค้าเห็นวันว่างจริง</b> — ลูกค้าเลือกวันแล้วเห็นเฉพาะบ้านที่ว่างจริงตามการจองในแอป พร้อมค่าห้องตามวันที่เลือก ไม่ต้องตอบคำถามเดิมซ้ำๆ</li>
+          <li data-lang="th"><b>ลูกค้าเห็นวันว่างจริง</b> — ลูกค้าเลือกวันแล้วจะเห็นเฉพาะบ้านที่ว่างจริงตามการจองในแอป พร้อมค่าห้องของวันที่เลือก เจ้าของไม่ต้องตอบคำถามเดิมซ้ำๆ</li>
           <li data-lang="en"><b>Live availability</b> — guests pick dates and see only the houses that are really free, with the room price for those dates</li>
           <li data-lang="th"><b>รับคำขอจองและแชทกับลูกค้า</b> — ลูกค้าส่งคำขอจอง ถามตอบ และแนบรูปได้ในหน้าเดียว กดรับจองแล้วระบบส่งอีเมลยืนยันให้ลูกค้าเอง ลูกค้าตอบกลับทางอีเมลได้</li>
           <li data-lang="en"><b>Booking requests and chat</b> — guests send a request, chat and attach photos; when you accept, a confirmation email goes out automatically, and guests can reply by email</li>
@@ -435,7 +435,7 @@
           <li class="grp" data-lang="en">🔔 Never miss what matters</li>
           <li data-lang="th"><b>แจ้งเตือนแม้ปิดแอป</b> — เด้งเข้ามือถือเมื่อมีคำขอจองใหม่ ลูกค้าส่งข้อความ หรือพนักงานจอง เช็คอิน ยกเลิก</li>
           <li data-lang="en"><b>Alerts even when the app is closed</b> — your phone buzzes for new requests, guest messages, and bookings, check-ins or cancellations by staff</li>
-          <li data-lang="th"><b>เตือนคำขอใกล้หมดเวลา</b> — คำขอที่ยังไม่ตอบ ระบบเตือนก่อนหมดเวลา เพื่อไม่ให้ลูกค้ารอนานจนไปจองที่อื่น</li>
+          <li data-lang="th"><b>เตือนคำขอใกล้หมดเวลา</b> — คำขอไหนยังไม่ได้ตอบ ระบบจะเตือนก่อนหมดเวลา ลูกค้าจะได้ไม่ต้องรอจนเปลี่ยนใจไปจองที่อื่น</li>
           <li data-lang="en"><b>Request deadline reminders</b> — unanswered requests trigger a reminder before they expire, so guests are not left waiting</li>
           <li data-lang="th"><b>สรุปเช็คอินและยอดค้างทุกวัน</b> — ตอนค่ำและตอนเช้า (ตั้งเวลาเองได้) แจ้งว่าใครเข้าพัก ใครยังค้างจ่าย พร้อมข้อความส่ง LINE</li>
           <li data-lang="en"><b>Daily check-in and balance summary</b> — every evening and morning, at times you choose, a summary of arrivals and unpaid balances, ready for LINE</li>
@@ -443,16 +443,16 @@
           <li class="grp" data-lang="en">📊 Know your numbers</li>
           <li data-lang="th"><b>รายงานย้อนหลังทุกเดือน</b> — รายได้เทียบเดือนก่อนและปีก่อน บ้านเต็มกี่เปอร์เซ็นต์ แยกคืนศุกร์–เสาร์กับวันธรรมดา</li>
           <li data-lang="en"><b>Reports for every month</b> — income compared with last month and last year, occupancy split by weekend and weekdays</li>
-          <li data-lang="th"><b>หลังไหนขายดี ลูกค้าประจำเป็นใคร</b> — จัดอันดับบ้านตามรายได้ ดูรายละเอียดรายหลังทั้งปี และรายชื่อลูกค้าที่กลับมาซ้ำ</li>
+          <li data-lang="th"><b>หลังไหนขายดี ลูกค้าประจำเป็นใคร</b> — เรียงบ้านตามรายได้ ดูรายละเอียดทีละหลังได้ทั้งปี และรู้ว่าลูกค้าคนไหนกลับมาพักซ้ำ</li>
           <li data-lang="en"><b>Best houses and repeat guests</b> — houses ranked by income, a full-year view per house, and a list of returning guests</li>
-          <li data-lang="th"><b>ข้อสังเกตที่ควรรู้ + Excel</b> — ระบบสรุปให้ว่ามีใครค้างจ่าย การจองไหนยังไม่มีมัดจำ ช่วงไหนยังว่างมาก และส่งออกเป็นไฟล์ Excel ได้</li>
+          <li data-lang="th"><b>สรุปเรื่องที่ควรรู้ + ส่งออก Excel</b> — บอกให้เลยว่าใครยังค้างจ่าย การจองไหนยังไม่ได้มัดจำ ช่วงไหนยังมีบ้านว่างเยอะ และโหลดเป็นไฟล์ Excel ได้</li>
           <li data-lang="en"><b>Highlights + Excel</b> — plain-language alerts on unpaid stays, bookings without a deposit and quiet periods, plus Excel export</li>
           <li class="grp" data-lang="th">🎙️ ทำงานเร็วขึ้น</li>
           <li class="grp" data-lang="en">🎙️ Work faster</li>
           <li data-lang="th"><b>พูดแทนพิมพ์</b> — กดไมค์แล้วพูดชื่อ เบอร์ วันที่ หรือบ้านที่จอง ระบบกรอกช่องให้ เหมาะตอนมือไม่ว่าง</li>
           <li data-lang="en"><b>Voice input</b> — tap the mic and say the name, phone, dates or house — handy when your hands are busy</li>
         </ul>
-        <p class="value" data-lang="th">1–4 หลัง จ่ายรายปี เฉลี่ยวันละไม่ถึง 12 บาท</p>
+        <p class="value" data-lang="th">1–4 หลัง จ่ายรายปี ตกวันละไม่ถึง 12 บาท</p>
         <p class="value" data-lang="en">1–4 houses, paid yearly: under ฿12 a day</p>
         <p class="small" data-lang="th">จ่ายรายปีใช้ได้ครบ 12 เดือน จ่ายเพียง 11 เดือน (แถมฟรี 1 เดือน) · ตัวเลขขีดฆ่าคือราคาปกติหลังจบโปร · เกิน 20 หลังติดต่อสอบถาม</p>
         <p class="small" data-lang="en">Pay yearly: 12 months for the price of 11 · Crossed-out prices apply after the offer ends · Over 20 units: contact us</p>
