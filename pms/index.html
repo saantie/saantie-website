@@ -129,6 +129,8 @@
   table.price .unit { color: var(--muted); font-size: .78em; }
   html[lang="th"] table.price span.unit[data-lang="th"], html[lang="en"] table.price span.unit[data-lang="en"] { display: block; }
   .promo { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(120,190,255,.12); border: 1px solid var(--border-lit); color: var(--accent); font-weight: 600; font-size: .92em; }
+  .promo-note { margin: 8px 0 0; padding-left: 1.2em; font-weight: 400; color: var(--text); font-size: .95em; line-height: 1.55; }
+  .promo-note li { margin-bottom: 4px; }
   .small { color: var(--muted); font-size: .88em; margin-top: 12px; }
 
   ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
@@ -207,8 +209,8 @@
         <li data-lang="th">iPhone · Android · คอมพิวเตอร์</li>
         <li data-lang="en">iPhone · Android · computer</li>
         <li data-lang="th">ทดลองพรีเมียมฟรี 60 วัน</li>
-        <li data-lang="th">โปรฤดูหนาวลด 20% ถึง 28 ก.พ. 70</li>
-        <li data-lang="en">Winter offer: 20% off until 28 Feb</li>
+        <li data-lang="th">โปรฤดูหนาวลด 20% ชำระภายใน 28 ก.พ. 70</li>
+        <li data-lang="en">Winter offer: 20% off when you pay by 28 Feb</li>
         <li data-lang="en">60-day free Premium trial</li>
         <li data-lang="th">หมดอายุแล้วข้อมูลไม่หาย</li>
         <li data-lang="en">Your data stays if you stop paying</li>
@@ -388,8 +390,19 @@
         <h3><span data-lang="th">พรีเมียม</span><span data-lang="en">Premium</span></h3>
         <!-- โปรต้อนรับฤดูหนาว ลด 20% ถึง 28 ก.พ. 2570 — ต้องตรงกับ PROMO_* ใน plans.ts/Plans.kt; หมดโปรแล้วเอาแถบ .promo และราคาขีดฆ่าออกเอง (หน้านิ่ง) -->
         <div class="promo">
-          <span data-lang="th">❄️ โปรต้อนรับฤดูหนาว ลด 20% ทั้งรายเดือนและรายปี ถึง 28 ก.พ. 2570</span>
-          <span data-lang="en">❄️ Winter welcome offer: 20% off monthly and yearly plans until 28 Feb 2027</span>
+          <span data-lang="th">❄️ โปรต้อนรับฤดูหนาว ลด 20% ทั้งรายเดือนและรายปี ชำระภายใน 28 ก.พ. 2570</span>
+          <span data-lang="en">❄️ Winter welcome offer: 20% off monthly and yearly plans paid by 28 Feb 2027</span>
+          <!-- ราคาโปรคิดตามวันที่ชำระ (priceFor ใช้เวลาตอนต่ออายุ) และ renewUntilMs ต่อจากวันหมดอายุเดิม = วันทดลองที่เหลือไม่หาย (เจ้าของขอให้เขียนชัด 2026-12-10) -->
+          <ul class="promo-note" data-lang="th">
+            <li>ราคาโปรคิดตามวันที่ชำระเงิน ชำระภายใน 28 ก.พ. 2570 ได้ราคาโปรทั้งรายเดือนและรายปี ชำระหลังจากนั้นเป็นราคาปกติ</li>
+            <li>ชำระระหว่างทดลองฟรี 60 วันได้ วันทดลองที่เหลือไม่หาย แพ็กเกจที่ซื้อเริ่มนับต่อจากวันที่ทดลองครบ</li>
+            <li>เช่น ทดลองเหลือ 40 วัน แล้วชำระรายปีช่วงโปร = ใช้พรีเมียมได้ 40 วัน + 12 เดือน ในราคาโปร</li>
+          </ul>
+          <ul class="promo-note" data-lang="en">
+            <li>The offer price depends on the payment date: pay by 28 Feb 2027 for the offer price on monthly or yearly plans; later payments are at the normal price.</li>
+            <li>You can pay during the 60-day free trial — the remaining trial days are kept and your plan starts when the trial ends.</li>
+            <li>Example: 40 trial days left + a yearly plan paid during the offer = 40 days + 12 months of Premium at the offer price.</li>
+          </ul>
         </div>
         <table class="price">
           <tr class="head"><td><span data-lang="th">จำนวนบ้าน</span><span data-lang="en">Units</span></td><td><span data-lang="th">รายเดือน</span><span data-lang="en">Monthly</span></td><td><span data-lang="th">รายปี (จ่าย 11 ได้ 12 เดือน)</span><span data-lang="en">Yearly (pay 11, get 12 months)</span></td></tr>
